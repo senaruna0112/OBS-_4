@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>15問でわかる職業タイプ診断（6タイプ）</title>
+<style>
+  :root{
+    --bg:#f7fff9; --panel:#ffffff; --text:#0f172a; --muted:#64748b;
+    --brand:#34d399; --brand-2:#86efac; --border:#e2e8f0; --shadow:0 10px 30px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.6}
+  .wrap{max-width:760px;margin:0 auto;padding:24px}
+  header{margin-bottom:12px}
+  h1{font-size:clamp(20px,3.2vw,28px);margin:.2em 0}
+  p.lead{color:var(--muted);margin:.2em 0 1em}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:var(--shadow)}
+  .section{padding:18px}
+  .question{padding:14px;border-radius:12px;background:#fff;border:1px solid var(--border);margin:12px 0}
+  .question h3{margin:0 0 10px;font-size:16px}
+  .choices{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:720px){ .choices{grid-template-columns:repeat(2,1fr)} }
+  label.choice{display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;border:1px solid var(--border);cursor:pointer;background:#fbfefc;transition:.12s;user-select:none}
+  label.choice:hover{transform:translateY(-2px);border-color:#c7f3da}
+  input[type="radio"]{appearance:none;width:20px;height:20px;border-radius:50%;border:2px solid #9ca3af;background:#fff;flex:0 0 20px}
+  input[type="radio"]:checked{border-color:var(--brand);box-shadow:0 0 0 5px rgba(52,211,153,.12) inset,0 0 0 2px var(--brand)}
+  .meta{display:flex;align-items:center;gap:12px;justify-content:space-between;margin:6px 0 0;flex-wrap:wrap}
+  .progress{flex:1;height:12px;border-radius:999px;background:#edf2f7;overflow:hidden;border:1px solid var(--border);margin-left:12px}
+  .progress > span{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));width:0%}
+  .pager{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px;flex-wrap:wrap}
+  .btns{display:flex;gap:10px}
+  button{appearance:none;border:none;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:#064e3b}
+  button.secondary{background:#fff;color:var(--text);border:1px solid var(--border)}
+  button[disabled]{opacity:.6;cursor:not-allowed}
+  .small{font-size:13px;color:var(--muted)}
+  .page-indicator{font-size:13px;color:var(--muted)}
+  footer{opacity:.9;margin:18px 0 0;font-size:12px;color:var(--muted);text-align:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>15問でわかる職業タイプ診断（6タイプ）</h1>
+      <p class="lead">直感で4段階（あてはまる / ややあてはまる / ややあてまらない / あてはまらない）を選択。5問ごとにページが切り替わります。</p>
+    </header>
+
+    <main class="card">
+      <form id="quiz" class="section" novalidate>
+        <div id="pageContainer"></div>
+
+        <div class="pager">
+          <div class="page-indicator"><span id="pageLabel">1 / 3</span></div>
+          <div class="meta" style="margin:0">
+            <div class="small" id="answeredLabel">回答済み: 0 / 15</div>
+            <div class="progress" aria-hidden="true"><span id="progressFill"></span></div>
+          </div>
+          <div class="btns" aria-hidden="false" style="margin-left:12px">
+            <button type="button" id="prev" class="secondary" aria-label="前のページへ">前へ</button>
+            <button type="button" id="next" class="secondary" aria-label="次のページへ">次へ</button>
+            <button type="button" id="seeResult" disabled>結果を見る</button>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <footer>※ 本ツールは簡易診断です。© 2025 Career Type Quiz Demo</footer>
+  </div>
+
+  <!-- main.js を読み込む -->
+  <script src="main.js"></script>
+</body>
+</html>

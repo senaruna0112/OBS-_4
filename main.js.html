@@ -1,0 +1,146 @@
+// main.js
+// 設問の配点 → type 判定し、結果画面にジャンプ
+
+// --- 6タイプの配点初期化 ---
+let score = {
+  gakkyu:0,
+  gyouji:0,
+  pasocon:0,
+  poster:0,
+  shikai:0,
+  kyushoku:0
+};
+
+// --- 質問データ（15問） ---
+const QUESTIONS = [
+  { id:"q1",  text:"新しいアイデアを考えるのが好きだ。", types:["gakkyu"] },
+  { id:"q2",  text:"いろんなことを調べて、理由を見つけるのが得意だ。", types:["pasocon"] },
+  { id:"q3",  text:"やることを計画して、きちんと進めるのが得意だ。", types:["gyouji"] },
+  { id:"q4",  text:"困っている人を助けたり、話を聞いたりするのが好きだ。", types:["kyushoku"] },
+  { id:"q5",  text:"手を使って何かを作ったり、しくみを考えるのが楽しい。", types:["pasocon"] },
+  { id:"q6",  text:"自分の考えを伝えたり、人を動かしたりするのが好きだ。", types:["shikai"] },
+  { id:"q7",  text:"やり方を変えながら、何度もためしてみるのが苦にならない。", types:["gakkyu","shikai"] },
+  { id:"q8",  text:"ものごとを順番に説明したり、理由を話したりするのが得意だ。", types:["pasocon","gyouji"] },
+  { id:"q9",  text:"チームの中で、みんなの意見をまとめるのが得意だ。", types:["gyouji"] },
+  { id:"q10", text:"誰かの役に立てると、とてもうれしい気持ちになる。", types:["kyushoku"] },
+  { id:"q11", text:"機械や道具のしくみを知るのが好きだ。", types:["pasocon"] },
+  { id:"q12", text:"失敗しても気にせず、新しいことにチャレンジできる。", types:["shikai","gakkyu"] },
+  { id:"q13", text:"決められたルールや手順を守ると安心する。", types:["pasocon","gyouji"] },
+  { id:"q14", text:"話す相手によって、伝え方を変えるのが得意だ。", types:["shikai","kyushoku"] },
+  { id:"q15", text:"みんなで目標を決めて、そのために動くのが好きだ。", types:["gakkyu","shikai"] }
+];
+
+// --- 選択肢 ---
+const CHOICES = [
+  { label:"あてはまる", value:3 },
+  { label:"ややあてはまる", value:2 },
+  { label:"ややあてまらない", value:1 },
+  { label:"あてはまらない", value:0 }
+];
+
+// DOM
+const pageContainer = document.getElementById("pageContainer");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const seeResultBtn = document.getElementById("seeResult");
+const pageLabel = document.getElementById("pageLabel");
+const answeredLabel = document.getElementById("answeredLabel");
+const progressFill = document.getElementById("progressFill");
+
+// ページ設定
+const PAGE_SIZE = 5;
+const TOTAL_PAGES = Math.ceil(QUESTIONS.length / PAGE_SIZE);
+
+let currentPage = 1;
+const answers = {}; // qid -> value
+QUESTIONS.forEach(q => answers[q.id] = null);
+
+// --- ページ描画 ---
+function renderPage(page){
+  pageContainer.innerHTML = "";
+  const start = (page-1)*PAGE_SIZE;
+  const subset = QUESTIONS.slice(start, start+PAGE_SIZE);
+  subset.forEach((q, idx) => {
+    const qWrap = document.createElement("div");
+    qWrap.className = "question";
+    qWrap.setAttribute("data-qid", q.id);
+    qWrap.innerHTML = `<h3>Q${start+idx+1}. ${q.text}</h3>`;
+    const choicesDiv = document.createElement("div");
+    choicesDiv.className = "choices";
+    CHOICES.forEach((c, ci)=>{
+      const id = `${q.id}_${ci}`;
+      const label = document.createElement("label");
+      label.className = "choice";
+      label.setAttribute("for", id);
+      label.innerHTML = `<input type="radio" name="${q.id}" id="${id}" value="${c.value}" ${answers[q.id]===c.value?"checked":""}><span>${c.label}</span>`;
+      choicesDiv.appendChild(label);
+    });
+    qWrap.appendChild(choicesDiv);
+    pageContainer.appendChild(qWrap);
+  });
+  updateNavigation();
+  attachListeners();
+}
+
+// --- 選択時イベント ---
+function attachListeners(){
+  pageContainer.querySelectorAll("input[type=radio]").forEach(input=>{
+    input.addEventListener("change", e=>{
+      answers[e.target.name] = Number(e.target.value);
+      updateProgressUI();
+    });
+  });
+}
+
+// --- 進捗バー・回答状況 ---
+function updateProgressUI(){
+  const answeredCount = Object.values(answers).filter(v=>v!==null).length;
+  answeredLabel.textContent = `回答済み: ${answeredCount} / ${QUESTIONS.length}`;
+  const pct = Math.round(answeredCount/QUESTIONS.length*100);
+  progressFill.style.width = pct+"%";
+  seeResultBtn.disabled = answeredCount !== QUESTIONS.length;
+}
+
+// --- ナビゲーション ---
+function updateNavigation(){
+  pageLabel.textContent = `${currentPage} / ${TOTAL_PAGES}`;
+  prevBtn.disabled = currentPage===1;
+  nextBtn.disabled = currentPage===TOTAL_PAGES;
+}
+
+prevBtn.addEventListener("click", ()=>{
+  if(currentPage>1){ currentPage--; renderPage(currentPage); window.scrollTo({top:0,behavior:"smooth"});}
+});
+nextBtn.addEventListener("click", ()=>{
+  if(currentPage<TOTAL_PAGES){ currentPage++; renderPage(currentPage); window.scrollTo({top:0,behavior:"smooth"});}
+});
+
+// --- 結果計算 ---
+function calcAndSaveResult(){
+  // スコア初期化
+  Object.keys(score).forEach(k=>score[k]=0);
+  // 質問ごとに加算
+  QUESTIONS.forEach(q=>{
+    const v = answers[q.id] ?? 0;
+    q.types.forEach(t=>{
+      score[t] += v;
+    });
+  });
+  // 最大値タイプ決定（タイブレークはアルファベット順）
+  const winner = Object.entries(score).sort((a,b)=>b[1]-a[1])[0][0];
+  // sessionStorageに保存（必要に応じて）
+  sessionStorage.setItem("careerQuizResult_v1", JSON.stringify({ winner, score }));
+  // 結果ページへジャンプ
+  location.href = `result.html?type=${winner}`;
+}
+
+// --- 結果ボタン ---
+seeResultBtn.addEventListener("click", ()=>{
+  const missing = Object.values(answers).filter(v=>v===null).length;
+  if(missing>0){ alert(`未回答の設問が ${missing} 問あります。すべて回答してください。`); return;}
+  calcAndSaveResult();
+});
+
+// --- 初期描画 ---
+renderPage(currentPage);
+updateProgressUI();
